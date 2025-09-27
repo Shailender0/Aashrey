@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Birthday Surprise</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        height: 100vh;
+        background: linear-gradient(
+          135deg,
+          #1a1a1a 0%,
+          #2c2c2c 50%,
+          #000000 100%
+        );
+        overflow: hidden;
+        font-family: "Arial", sans-serif;
+        position: relative;
+        cursor: pointer;
+      }
+
+      .screen {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        opacity: 0;
+        visibility: hidden;
+        transition: all 0.8s ease-in-out;
+      }
+
+      .screen.active {
+        opacity: 1;
+        visibility: visible;
+      }
+
+      /* Step 1: Initial Button */
+      .step1 {
+        background: radial-gradient(circle, #2c2c2c, #000000);
+      }
+
+      .initial-button {
+        padding: 20px 40px;
+        font-size: 2rem;
+        background: linear-gradient(45deg, #ffd700, #ffa500);
+        border: none;
+        border-radius: 50px;
+        color: #000;
+        font-weight: bold;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        box-shadow: 0 10px 30px rgba(255, 215, 0, 0.3);
+        text-transform: uppercase;
+        letter-spacing: 2px;
+      }
+
+      .initial-button:hover {
+        transform: scale(1.1);
+        box-shadow: 0 15px 40px rgba(255, 215, 0, 0.5);
+      }
+
+      /* Step 2: Click with Love */
+      .step2 {
+        background: linear-gradient(45deg, #1a1a1a, #3c1518, #1a1a1a);
+      }
+
+      .love-button {
+        padding: 25px 50px;
+        font-size: 1.8rem;
+        background: linear-gradient(45deg, #ff6b6b, #ff8e8e);
+        border: none;
+        border-radius: 60px;
+        color: white;
+        font-weight: bold;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        box-shadow: 0 10px 30px rgba(255, 107, 107, 0.3);
+        position: relative;
+        overflow: hidden;
+      }
+
+      .love-button:hover {
+        transform: scale(1.05);
+        box-shadow: 0 15px 40px rgba(255, 107, 107, 0.5);
+      }
+
+      .love-button::before {
+        content: "💕";
+        position: absolute;
+        font-size: 1.5rem;
+        animation: heart-float-small 2s infinite ease-in-out;
+      }
+
+      @keyframes heart-float-small {
+        0%,
+        100% {
+          transform: translateY(0);
+        }
+        50% {
+          transform: translateY(-10px);
+        }
+      }
+
+      /* Step 3: Happy Birthday Love */
+      .step3 .title {
+        font-size: 4rem;
+        font-weight: bold;
+        background: linear-gradient(45deg, #ffd700, #ffa500, #ffd700);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        text-shadow: 0 0 30px rgba(255, 215, 0, 0.8);
+        animation: glow 2s ease-in-out infinite alternate;
+        text-align: center;
+        z-index: 4;
+        position: relative;
+      }
+
+      @keyframes glow {
+        from {
+          text-shadow: 0 0 20px rgba(255, 215, 0, 0.6);
+        }
+        to {
+          text-shadow: 0 0 40px rgba(255, 215, 0, 1);
+        }
+      }
+
+      /* Crackers Background */
+      .crackers {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: 1;
+      }
+
+      .cracker {
+        position: absolute;
+        width: 4px;
+        height: 20px;
+        animation: cracker-burst 2s infinite ease-out;
+      }
+
+      .cracker::before {
+        content: "";
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(45deg, #ff6b6b, #ffd700, #4ecdc4, #45b7d1);
+        border-radius: 2px;
+      }
+
+      .cracker-spark {
+        position: absolute;
+        width: 3px;
+        height: 3px;
+        background: #ffd700;
+        border-radius: 50%;
+        animation: spark-fly 1.5s ease-out forwards;
+      }
+
+      @keyframes cracker-burst {
+        0% {
+          transform: translateY(100vh) scale(1);
+          opacity: 1;
+        }
+        20% {
+          transform: translateY(50vh) scale(1.2);
+          opacity: 1;
+        }
+        100% {
+          transform: translateY(40vh) scale(0);
+          opacity: 0;
+        }
+      }
+
+      @keyframes spark-fly {
+        0% {
+          transform: translate(0, 0) scale(1);
+          opacity: 1;
+        }
+        100% {
+          transform: translate(var(--spark-x), var(--spark-y)) scale(0);
+          opacity: 0;
+        }
+      }
+
+      /* Balloons with Photos */
+      .balloon-container {
+        position: absolute;
+        bottom: -250px;
+        width: 100%;
+        z-index: 5;
+      }
+
+      .balloon {
+        position: absolute;
+        animation: float-up 8s linear forwards;
+      }
+
+      @keyframes float-up {
+        0% {
+          transform: translateY(0) translateX(0) rotate(0deg);
+          opacity: 0;
+        }
+        8% {
+          opacity: 1;
+        }
+        92% {
+          opacity: 1;
+        }
+        100% {
+          transform: translateY(-150vh) translateX(var(--drift, 0px))
+            rotate(var(--rotation, 5deg));
+          opacity: 0;
+        }
+      }
+
+      .balloon-svg {
+        width: 100px;
+        height: 120px;
+        filter: drop-shadow(0 5px 15px rgba(255, 215, 0, 0.3));
+      }
+
+      .balloon-thread {
+        position: absolute;
+        top: 100px;
+        left: 50%;
+        width: 2px;
+        height: 120px;
+        background: linear-gradient(to bottom, #ffd700, #8b4513);
+        transform: translateX(-50%);
+      }
+
+      .photo-frame {
+        position: absolute;
+        bottom: -220px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 120px;
+        height: 120px;
+        border: 4px solid #ffd700;
+        border-radius: 15px;
+        overflow: hidden;
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.5);
+        background: white;
+      }
+
+      .photo-frame img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+
+      /* Step 4: I Love You */
+      .step4 {
+        background: radial-gradient(circle, #2c1810, #000);
+      }
+
+      .love-message {
+        text-align: center;
+        color: #ff6b6b;
+      }
+
+      .love-text {
+        font-size: 5rem;
+        font-weight: bold;
+        margin-bottom: 30px;
+        animation: love-pulse 2s infinite ease-in-out;
+      }
+
+      .red-heart {
+        font-size: 8rem;
+        color: #e74c3c;
+        animation: heart-beat 1.5s infinite ease-in-out;
+      }
+
+      @keyframes love-pulse {
+        0%,
+        100% {
+          transform: scale(1);
+        }
+        50% {
+          transform: scale(1.05);
+        }
+      }
+
+      @keyframes heart-beat {
+        0%,
+        100% {
+          transform: scale(1);
+        }
+        25%,
+        75% {
+          transform: scale(1.1);
+        }
+        50% {
+          transform: scale(1.2);
+        }
+      }
+
+      /* Responsive Design */
+      @media (max-width: 768px) {
+        .initial-button {
+          font-size: 1.5rem;
+          padding: 15px 30px;
+        }
+        .love-button {
+          font-size: 1.4rem;
+          padding: 20px 40px;
+        }
+        .step3 .title {
+          font-size: 2.5rem;
+        }
+        .love-text {
+          font-size: 3rem;
+        }
+        .red-heart {
+          font-size: 5rem;
+        }
+        .cupid {
+          font-size: 3rem;
+          width: 60px;
+          height: 60px;
+        }
+        .target-heart {
+          width: 40px;
+          height: 40px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Step 1: Initial Button -->
+    <div class="screen step1 active">
+      <button class="initial-button" onclick="nextStep()">Click Me</button>
+    </div>
+
+    <!-- Step 2: Click with Love -->
+    <div class="screen step2">
+      <button class="love-button" onclick="nextStep()">
+        Click Me Again But With Love
+      </button>
+    </div>
+
+    <!-- Step 3: Happy Birthday Love with Balloons -->
+    <div class="screen step3">
+      <div class="crackers"></div>
+      <div class="title">Happy Birthday Love</div>
+      <div class="balloon-container" id="balloonContainer"></div>
+    </div>
+
+    <!-- Step 4: I Love You -->
+    <div class="screen step4">
+      <div class="love-message">
+        <div class="love-text">I Love You</div>
+        <div class="red-heart">❤️</div>
+      </div>
+    </div>
+
+    <script>
+      let currentStep = 1;
+      const totalSteps = 4;
+
+      // Photo URLs - you can replace these with your actual image URLs
+      const photos = [
+        "https://images.unsplash.com/photo-1518717758536-85ae29035b6d?w=400&h=400&fit=crop",
+        "https://images.unsplash.com/photo-1425082661705-1834bfd09dca?w=400&h=400&fit=crop",
+        "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=400&h=400&fit=crop",
+        "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=400&h=400&fit=crop",
+        "https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=400&h=400&fit=crop",
+        "https://images.unsplash.com/photo-1506197603052-3cc9c3a201bd?w=400&h=400&fit=crop",
+        "https://images.unsplash.com/photo-1488646953014-85cb44e25828?w=400&h=400&fit=crop",
+        "https://images.unsplash.com/photo-1504700610630-ac6abb3c103c?w=400&h=400&fit=crop",
+        "https://images.unsplash.com/photo-1472214103451-9374bd1c798e?w=400&h=400&fit=crop",
+        "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=400&h=400&fit=crop",
+        "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=400&h=400&fit=crop",
+        "https://images.unsplash.com/photo-1425082661705-1834bfd09dca?w=400&h=400&fit=crop",
+        "https://images.unsplash.com/photo-1518717758536-85ae29035b6d?w=400&h=400&fit=crop",
+        "https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=400&h=400&fit=crop",
+        "https://images.unsplash.com/photo-1506197603052-3cc9c3a201bd?w=400&h=400&fit=crop",
+        "https://images.unsplash.com/photo-1488646953014-85cb44e25828?w=400&h=400&fit=crop",
+        "https://images.unsplash.com/photo-1504700610630-ac6abb3c103c?w=400&h=400&fit=crop",
+        "https://images.unsplash.com/photo-1472214103451-9374bd1c798e?w=400&h=400&fit=crop",
+      ];
+
+      // Track balloon positions to prevent overlapping
+      let usedPositions = [];
+
+      function nextStep() {
+        document
+          .querySelector(`.step${currentStep}`)
+          .classList.remove("active");
+        currentStep++;
+
+        if (currentStep <= totalSteps) {
+          setTimeout(() => {
+            document
+              .querySelector(`.step${currentStep}`)
+              .classList.add("active");
+
+            if (currentStep === 3) {
+              createCrackers();
+              launchBalloonsRandomly();
+            }
+          }, 500);
+        }
+      }
+
+      // Create realistic firecracker effect
+      function createCrackers() {
+        const crackersContainer = document.querySelector(".crackers");
+
+        // Create multiple firecracker launches
+        for (let i = 0; i < 15; i++) {
+          setTimeout(() => {
+            const cracker = document.createElement("div");
+            cracker.className = "cracker";
+            cracker.style.left = Math.random() * 80 + 10 + "%";
+            cracker.style.animationDelay = "0s";
+            crackersContainer.appendChild(cracker);
+
+            // Create explosion sparks after delay
+            setTimeout(() => {
+              createSparks(cracker);
+              // Remove cracker element
+              setTimeout(() => {
+                if (cracker.parentNode) {
+                  cracker.parentNode.removeChild(cracker);
+                }
+              }, 500);
+            }, 800);
+          }, i * 300);
+        }
+      }
+
+      // Create explosion sparks
+      function createSparks(crackerElement) {
+        const rect = crackerElement.getBoundingClientRect();
+        const centerX = rect.left + rect.width / 2;
+        const centerY = rect.top + rect.height / 2;
+
+        // Create multiple sparks
+        for (let i = 0; i < 12; i++) {
+          const spark = document.createElement("div");
+          spark.className = "cracker-spark";
+
+          const angle = (i * 30 * Math.PI) / 180;
+          const distance = 50 + Math.random() * 100;
+          const sparkX = Math.cos(angle) * distance;
+          const sparkY = Math.sin(angle) * distance;
+
+          spark.style.left = centerX + "px";
+          spark.style.top = centerY + "px";
+          spark.style.setProperty("--spark-x", sparkX + "px");
+          spark.style.setProperty("--spark-y", sparkY + "px");
+          spark.style.background = `hsl(${Math.random() * 60 + 15}, 100%, 60%)`;
+
+          document.body.appendChild(spark);
+
+          // Remove spark after animation
+          setTimeout(() => {
+            if (spark.parentNode) {
+              spark.parentNode.removeChild(spark);
+            }
+          }, 1500);
+        }
+      }
+
+      // Smart position calculator to prevent overlapping
+      function getSmartPosition() {
+        const screenWidth = window.innerWidth;
+        const balloonWidth = 150; // Minimum space needed for balloon + photo
+        const minDistance = 150; // Minimum distance between balloons
+        let attempts = 0;
+        const maxAttempts = 20;
+
+        while (attempts < maxAttempts) {
+          // Generate random position with margins
+          const position =
+            Math.random() * (screenWidth - balloonWidth - 100) + 50;
+
+          // Check if position conflicts with existing balloons
+          let validPosition = true;
+          for (let usedPos of usedPositions) {
+            if (Math.abs(position - usedPos) < minDistance) {
+              validPosition = false;
+              break;
+            }
+          }
+
+          if (validPosition) {
+            usedPositions.push(position);
+            // Clean up old positions (keep only last 10)
+            if (usedPositions.length > 10) {
+              usedPositions.shift();
+            }
+            return position;
+          }
+          attempts++;
+        }
+
+        // Fallback: use a grid-based approach if random fails
+        const gridPosition =
+          (usedPositions.length % 8) * (screenWidth / 8) + 50;
+        usedPositions.push(gridPosition);
+        return gridPosition;
+      }
+
+      // Create balloon with photo attached to thread
+      function createBalloon(photoSrc) {
+        const balloon = document.createElement("div");
+        balloon.className = "balloon";
+
+        // Get smart position to avoid overlap
+        const position = getSmartPosition();
+        balloon.style.left = position + "px";
+
+        // Add some natural variation in drift and rotation
+        const drift = (Math.random() - 0.5) * 30;
+        const rotation = (Math.random() - 0.5) * 15;
+        balloon.style.setProperty("--drift", drift + "px");
+        balloon.style.setProperty("--rotation", rotation + "deg");
+
+        const balloonColors = [
+          "#FFD700",
+          "#FF6B6B",
+          "#4ECDC4",
+          "#45B7D1",
+          "#96CEB4",
+          "#FECA57",
+          "#F8B500",
+          "#FF9FF3",
+        ];
+        const balloonColor =
+          balloonColors[Math.floor(Math.random() * balloonColors.length)];
+
+        const gradientId = `balloonGrad${Date.now()}_${Math.random()
+          .toString(36)
+          .substr(2, 9)}`;
+
+        balloon.innerHTML = `
+                <svg class="balloon-svg" viewBox="0 0 100 125" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <radialGradient id="${gradientId}" cx="30%" cy="30%">
+                            <stop offset="0%" style="stop-color:${balloonColor};stop-opacity:0.8" />
+                            <stop offset="100%" style="stop-color:${balloonColor};stop-opacity:1" />
+                        </radialGradient>
+                    </defs>
+                    <ellipse cx="50" cy="45" rx="35" ry="45" fill="url(#${gradientId})" stroke="#FFD700" stroke-width="2"/>
+                    <path d="M50 90 Q45 95 50 100 Q55 95 50 90" fill="${balloonColor}"/>
+                </svg>
+                <div class="balloon-thread"></div>
+                <div class="photo-frame">
+                    <img src="${photoSrc}" alt="Memory" />
+                </div>
+            `;
+
+        return balloon;
+      }
+
+      // Launch balloons in random sequence with smart spacing
+      function launchBalloonsRandomly() {
+        const container = document.getElementById("balloonContainer");
+        const totalBalloons = 12; // Total number of balloons to launch
+
+        // Create array of balloon indices and shuffle them
+        const balloonIndices = Array.from(
+          { length: totalBalloons },
+          (_, i) => i
+        );
+
+        // Shuffle array for random order
+        for (let i = balloonIndices.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [balloonIndices[i], balloonIndices[j]] = [
+            balloonIndices[j],
+            balloonIndices[i],
+          ];
+        }
+
+        // Launch balloons with 6-second intervals
+        balloonIndices.forEach((index, launchOrder) => {
+          setTimeout(() => {
+            const photoIndex = index % photos.length;
+            const balloon = createBalloon(photos[photoIndex]);
+            container.appendChild(balloon);
+
+            // Remove balloon after animation completes
+            setTimeout(() => {
+              if (balloon.parentNode) {
+                balloon.parentNode.removeChild(balloon);
+              }
+            }, 10000); // Clean up after faster animation
+          }, launchOrder * 6000); // 6 seconds between each balloon
+        });
+
+        // Auto advance to next step after all balloons are launched + some buffer time
+        setTimeout(() => {
+          nextStep();
+        }, totalBalloons * 6000 + 5000); // Wait for all balloons + 5 second buffer
+      }
+
+      // Initialize
+      document.addEventListener("DOMContentLoaded", function () {
+        // Reset used positions when page loads
+        usedPositions = [];
+      });
+    </script>
+  </body>
+</html>
